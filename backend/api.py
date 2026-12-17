@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from typing import Any, AsyncIterator
@@ -6,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 
 from backend.database import get_connection, initialize_database
 from backend.documents import MAX_DOCUMENT_SIZE, ingest_document
+from backend.evaluation import run_evaluations
 from backend.history import create_conversation, list_messages, save_message
 from backend.schemas import ChatRequest, DocumentListResponse, DocumentMetadata
 
@@ -146,3 +148,14 @@ def list_documents() -> dict[str, list[dict[str, str | int]]]:
             for row in rows
         ]
     }
+
+
+@app.post("/evaluate")
+def evaluate() -> dict[str, object]:
+    try:
+        return run_evaluations()
+    except (OSError, json.JSONDecodeError, ValueError):
+        raise HTTPException(
+            status_code=500,
+            detail="Evaluation data is unavailable or invalid.",
+        )
