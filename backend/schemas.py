@@ -10,3 +10,14 @@ class ChatRequest(BaseModel):
         min_length=1,
         max_length=128,
     )
+
+
+class DocumentMetadata(BaseModel):
+    document_id: str
+    filename: str
+    content_type: str
+    file_size: int
+
+
+class DocumentListResponse(BaseModel):
+    documents: list[DocumentMetadata]

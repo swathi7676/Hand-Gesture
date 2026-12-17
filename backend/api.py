@@ -2,11 +2,12 @@ import sqlite3
 from contextlib import asynccontextmanager, closing
 from typing import Any, AsyncIterator
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Request
 
 from backend.database import get_connection, initialize_database
+from backend.documents import MAX_DOCUMENT_SIZE, ingest_document
 from backend.history import create_conversation, list_messages, save_message
-from backend.schemas import ChatRequest
+from backend.schemas import ChatRequest, DocumentListResponse, DocumentMetadata
 
 
 @asynccontextmanager
@@ -79,4 +80,69 @@ def get_history(conversation_id: str) -> dict[str, Any]:
     return {
         "conversation_id": conversation_id,
         "messages": messages,
+    }
+
+
+@app.post("/documents/upload", response_model=DocumentMetadata)
+async def upload_document(
+    request: Request,
+    filename: str = Query(..., min_length=1, max_length=255),
+) -> dict[str, str | int]:
+    if not filename.strip():
+        raise HTTPException(status_code=422, detail="Filename must not be blank.")
+
+    content = bytearray()
+    async for chunk in request.stream():
+        if len(content) + len(chunk) > MAX_DOCUMENT_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="Document exceeds the 1 MiB size limit.",
+            )
+        content.extend(chunk)
+
+    try:
+        document = ingest_document(filename, bytes(content))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except sqlite3.Error:
+        raise HTTPException(
+            status_code=500,
+            detail="Document storage is unavailable.",
+        )
+
+    return {
+        "document_id": document["document_id"],
+        "filename": document["filename"],
+        "content_type": document["content_type"],
+        "file_size": document["file_size"],
+    }
+
+
+@app.get("/documents", response_model=DocumentListResponse)
+def list_documents() -> dict[str, list[dict[str, str | int]]]:
+    try:
+        with closing(get_connection()) as connection:
+            rows = connection.execute(
+                """
+                SELECT document_id, filename, content_type, file_size
+                FROM documents
+                ORDER BY created_at, document_id
+                """
+            ).fetchall()
+    except sqlite3.Error:
+        raise HTTPException(
+            status_code=500,
+            detail="Document storage is unavailable.",
+        )
+
+    return {
+        "documents": [
+            {
+                "document_id": row[0],
+                "filename": row[1],
+                "content_type": row[2],
+                "file_size": row[3],
+            }
+            for row in rows
+        ]
     }
