@@ -54,10 +54,13 @@ working.**
 
 ## Screenshot
 
-This genuine capture shows the running Streamlit page before any control is
-pressed. The camera remains disconnected.
+These genuine captures show the running Streamlit page before and after
+pressing Start. The camera remains disconnected; pressing Start only displays
+the safe unavailable-camera message.
 
 ![Project GESTURE Streamlit page](docs/screenshots/app_home.png)
+
+![Camera support unavailable after pressing Start](docs/screenshots/camera-unavailable.png)
 
 ## Requirements and installation
 
