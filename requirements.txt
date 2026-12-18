@@ -1,8 +1,9 @@
 streamlit
 streamlit-webrtc
 av
-opencv-contrib-python
-mediapipe
+# MediaPipe requires this OpenCV wheel; do not install another cv2 wheel beside it.
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
 pyautogui
 fastapi
 uvicorn
