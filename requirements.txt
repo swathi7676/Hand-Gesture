@@ -1,9 +1,8 @@
+
 streamlit
 streamlit-webrtc
-av
-# MediaPipe requires this OpenCV wheel; do not install another cv2 wheel beside it.
-opencv-contrib-python==4.11.0.86
 mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+protobuf==4.25.3
 pyautogui
-fastapi
-uvicorn
+screen-brightness-control
