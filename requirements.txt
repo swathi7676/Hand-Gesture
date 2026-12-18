@@ -1,5 +1,8 @@
 streamlit
+streamlit-webrtc
+av
+opencv-contrib-python
+mediapipe
+pyautogui
 fastapi
 uvicorn
-opencv-python
-mediapipe
